@@ -438,23 +438,42 @@ private fun SupportLinks(
                 )
             },
             confirmButton = {
-                TextButton(
-                    onClick = {
-                        showCharityDialog = false
-                        openCharity(context, CharityTarget.Tencent)
-                    },
+                Column(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    Text(stringResource(R.string.home_support_tencent))
-                }
-            },
-            dismissButton = {
-                TextButton(
-                    onClick = {
-                        showCharityDialog = false
-                        openCharity(context, CharityTarget.Alipay)
-                    },
-                ) {
-                    Text(stringResource(R.string.home_support_alipay))
+                    TextButton(
+                        onClick = {
+                            showCharityDialog = false
+                            onOpenUrl("https://github.com/tiann/KernelSU")
+                        },
+                        modifier = Modifier.fillMaxWidth(),
+                    ) {
+                        Text(stringResource(R.string.home_support_upstream))
+                    }
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        TextButton(
+                            onClick = {
+                                showCharityDialog = false
+                                openCharity(context, CharityTarget.Tencent)
+                            },
+                            modifier = Modifier.weight(1f),
+                        ) {
+                            Text(stringResource(R.string.home_support_tencent))
+                        }
+                        TextButton(
+                            onClick = {
+                                showCharityDialog = false
+                                openCharity(context, CharityTarget.Alipay)
+                            },
+                            modifier = Modifier.weight(1f),
+                        ) {
+                            Text(stringResource(R.string.home_support_alipay))
+                        }
+                    }
                 }
             },
         )

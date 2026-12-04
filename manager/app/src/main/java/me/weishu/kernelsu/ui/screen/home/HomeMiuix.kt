@@ -518,6 +518,21 @@ private fun SupportLinks(
                     horizontalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
                     TextButton(
+                        text = stringResource(R.string.home_support_upstream),
+                        onClick = {
+                            showCharityDialog = false
+                            onOpenUrl("https://github.com/tiann/KernelSU")
+                        },
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                }
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(top = 12.dp),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    TextButton(
                         text = stringResource(R.string.home_support_tencent),
                         onClick = {
                             showCharityDialog = false
