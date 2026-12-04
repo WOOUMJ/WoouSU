@@ -64,12 +64,19 @@ data class HomeUiState(
         get() = isManager && !isManagerPrBuild && isKernelPrBuild
 
     val showVersionMismatch: Boolean
-        get() = isManager &&
-                ksuVersion != null &&
-                ksuVersion.toLong() != currentManagerVersionCode &&
-                // LKM 模式下内核版本由内嵌 LKM 决定，是否可更新已由 showLkmUpdate 判断
-                lkmMode != true &&
-                !showLkmUpdate
+        get() {
+            if (!isManager || ksuVersion == null) return false
+            val driverVersion = ksuVersion.toLong()
+            if (driverVersion == currentManagerVersionCode) return false
+            // 管理器版本号会随界面更新上涨，但内嵌 LKM 只有重新编译才会变：
+            // 当前镜像恰好是与管理器同版本的内嵌 LKM 时，镜像并不落后，不提示版本差异。
+            val bundledLkmVersion = BuildConfig.BUNDLED_LKM_VERSION_CODE.toLong()
+            if (lkmMode == true && isLkmBundled &&
+                bundledLkmVersion > 0 && driverVersion == bundledLkmVersion
+            ) return false
+            // 已有「内嵌 LKM 可更新」的可操作提示时，不再重复提示版本不一致
+            return !showLkmUpdate
+        }
 
     val hasUpdate: Boolean
         get() = latestVersionInfo.versionCode > currentManagerVersionCode
