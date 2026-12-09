@@ -240,6 +240,28 @@ fn assemble_bootstrap() {
     }
 }
 
+/// Android releases embed ksuinit into ksud with `rust_embed`. If the binary
+/// was never built into `bin/<arch>/`, the asset is silently omitted and every
+/// boot-image patch fails at runtime with "Failed to load ksuinit". Fail the
+/// build instead, so a broken APK can never be produced again.
+fn ensure_embedded_ksuinit(target_os: &str, target_arch: &str) {
+    if target_os != "android" || target_arch != "aarch64" {
+        return;
+    }
+    let manifest = PathBuf::from(
+        env::var("CARGO_MANIFEST_DIR").expect("CARGO_MANIFEST_DIR not set"),
+    );
+    let asset = manifest.join("bin").join(target_arch).join("ksuinit");
+    if !asset.is_file() {
+        panic!(
+            "missing embedded asset {}; build the `ksuinit` package for \
+             {target_arch}-linux-android and copy the binary there before building ksud",
+            asset.display()
+        );
+    }
+    println!("cargo:rerun-if-changed={}", asset.display());
+}
+
 fn main() {
     println!("cargo:rerun-if-changed=../../VERSION");
     assemble_bootstrap();
@@ -259,6 +281,9 @@ fn main() {
     println!("cargo:rustc-env=VERSION_NAME={name}");
 
     let target_os = env::var("CARGO_CFG_TARGET_OS").expect("CARGO_CFG_TARGET_OS not set");
+    let target_arch =
+        env::var("CARGO_CFG_TARGET_ARCH").expect("CARGO_CFG_TARGET_ARCH not set");
+    ensure_embedded_ksuinit(&target_os, &target_arch);
     if target_os == "android" {
         configure_bindgen();
     }

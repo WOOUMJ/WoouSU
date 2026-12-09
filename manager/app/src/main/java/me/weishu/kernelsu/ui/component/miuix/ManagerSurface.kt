@@ -21,7 +21,19 @@ fun managerScreenBarColor(blurActive: Boolean): Color =
         MiuixTheme.colorScheme.surface
     }
 
-/** Card surface that follows the block opacity setting. */
+/**
+ * Card surface that follows the block opacity setting.
+ *
+ * Without a wallpaper the page background is `surface`, so a card filled with
+ * `surface` becomes invisible (no edge at all). Fall back to
+ * `surfaceContainer` in that case so every block keeps a visible boundary;
+ * with a wallpaper the translucent `surface` still shows the image through.
+ */
 @Composable
-fun managerCardColors(color: Color = MiuixTheme.colorScheme.surface) =
-    CardDefaults.defaultColors(color = managerBlockColor(color))
+fun managerCardColors(
+    color: Color = if (LocalManagerAppearance.current.hasBackground) {
+        MiuixTheme.colorScheme.surface
+    } else {
+        MiuixTheme.colorScheme.surfaceContainer
+    },
+) = CardDefaults.defaultColors(color = managerBlockColor(color))
