@@ -1,6 +1,7 @@
 @file:Suppress("UnstableApiUsage")
 
 import com.google.protobuf.gradle.id
+import java.util.Properties
 
 plugins {
     alias(libs.plugins.agp.app)
@@ -251,8 +252,82 @@ val checkBundledKsudVersion = tasks.register("checkBundledKsudVersion") {
     }
 }
 
+// ksuinit 是 boot 镜像修补时写入 ramdisk 的静态初始化程序，libksud 通过
+// rust_embed 内嵌它；缺失会导致修补时报 "Failed to load ksuinit"。
+// 这里把它做成 Gradle 任务，干净克隆也能直接产出，不必手工编译再拷贝。
+val androidSdkDir: File = run {
+    val localProperties = rootProject.file("local.properties")
+    val fromLocal = if (localProperties.isFile) {
+        val props = Properties()
+        localProperties.inputStream().use { props.load(it) }
+        props.getProperty("sdk.dir")?.let { File(it) }
+    } else {
+        null
+    }
+    val fromEnv = System.getenv("ANDROID_HOME") ?: System.getenv("ANDROID_SDK_ROOT")
+    fromLocal
+        ?: fromEnv?.let { File(it) }
+        ?: error("找不到 Android SDK：请在 local.properties 配置 sdk.dir 或设置 ANDROID_HOME")
+}
+
+val ksuinitSourceDir = rootProject.file("../userspace/ksuinit")
+val ksuinitOutput = rootProject.file("../userspace/ksud/bin/aarch64/ksuinit")
+val ksuinitBuilt = rootProject.file("../target/aarch64-linux-android/release/ksuinit")
+
+val buildKsuinit = tasks.register<Exec>("buildKsuinit") {
+    group = "build"
+    description = "编译 aarch64 版 ksuinit 并写入 userspace/ksud/bin/aarch64/"
+
+    val hostTag = if (System.getProperty("os.name").startsWith("Mac")) {
+        "darwin-x86_64"
+    } else {
+        "linux-x86_64"
+    }
+    val ndkBin = File(
+        androidSdkDir,
+        "ndk/$androidCompileNdkVersion/toolchains/llvm/prebuilt/$hostTag/bin"
+    )
+    val linker = File(ndkBin, "aarch64-linux-android$androidMinSdkVersion-clang")
+
+    workingDir(ksuinitSourceDir)
+    inputs.dir(ksuinitSourceDir.resolve("src"))
+    inputs.file(ksuinitSourceDir.resolve("Cargo.toml"))
+    rootProject.file("../Cargo.lock").takeIf { it.isFile }?.let { inputs.file(it) }
+    outputs.file(ksuinitOutput)
+
+    environment("CARGO_TARGET_AARCH64_LINUX_ANDROID_LINKER", linker.absolutePath)
+    environment("CC_aarch64_linux_android", linker.absolutePath)
+    environment("AR_aarch64_linux_android", File(ndkBin, "llvm-ar").absolutePath)
+    environment("RUSTFLAGS", "-C target-feature=+crt-static")
+
+    doFirst {
+        if (!linker.isFile) {
+            throw GradleException(
+                "找不到 NDK 交叉编译器：${linker.absolutePath}。" +
+                    "请确认已安装 NDK $androidCompileNdkVersion。"
+            )
+        }
+    }
+
+    commandLine("cargo", "build", "--release", "--target", "aarch64-linux-android")
+
+    doLast {
+        if (!ksuinitBuilt.isFile) {
+            throw GradleException(
+                "未找到 ksuinit 编译产物：${ksuinitBuilt.absolutePath}。" +
+                    "请先运行 rustup target add aarch64-linux-android。"
+            )
+        }
+        ksuinitOutput.parentFile.mkdirs()
+        ksuinitBuilt.copyTo(ksuinitOutput, overwrite = true)
+        ksuinitOutput.setExecutable(true, false)
+        logger.lifecycle("ksuinit -> ${ksuinitOutput.absolutePath}")
+    }
+}
+
 tasks.named("preBuild") {
     dependsOn(checkBundledKsudVersion)
+    dependsOn(buildKsuinit)
 }
 
 
