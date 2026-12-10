@@ -2,6 +2,7 @@
 
 [![简体中文](https://img.shields.io/badge/%E7%AE%80%E4%BD%93%E4%B8%AD%E6%96%87-README__CN-blue?style=flat-square)](README_CN.md)
 [![Telegram](https://img.shields.io/badge/Telegram-%40WoouSU-26A5E4?style=flat-square&logo=telegram&logoColor=white)](https://t.me/WoouSU)
+[![Official site](https://img.shields.io/badge/Official site-Visit-blue?style=for-the-badge)](https://woousu.梦见.icu)
 
 ![License](https://img.shields.io/badge/License-GPL--3.0-blue.svg)
 ![Android](https://img.shields.io/badge/Android-12%2B-green.svg)
