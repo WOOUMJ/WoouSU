@@ -180,6 +180,7 @@ KEY_PASSWORD=...
 - Telegram 频道：[@WoouSU](https://t.me/WoouSU)
 - 问题反馈：[GitHub Issues](https://github.com/WOOUMJ/WoouSU/issues)
 - 版本发布：[GitHub Releases](https://github.com/WOOUMJ/WoouSU/releases)
+- 官方网站：[WoouSU](https://woousu.梦见.icu)
 
 ## 致谢
 
