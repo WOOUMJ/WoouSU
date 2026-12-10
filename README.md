@@ -181,7 +181,7 @@ To make another KernelSU-based manager work with a WoouSU kernel, use **Dynamic 
 - Issues: [GitHub Issues](https://github.com/WOOUMJ/WoouSU/issues)
 - Releases: [GitHub Releases](https://github.com/WOOUMJ/WoouSU/releases)
 - Official site: [WoouSU](https://woousu.梦见.icu)
-- 
+
 ## Credits
 
 - [KernelSU](https://github.com/tiann/KernelSU) — the upstream project this work is based on.
