@@ -76,6 +76,7 @@ fun SettingPager(
 
         onOpenAbout = { navigator.push(Route.About) },
         onOpenDynamicManager = { navigator.push(Route.DynamicManager) },
+        onOpenPasswordProtection = { navigator.push(Route.PasswordProtection) },
     )
 
     when (LocalUiMode.current) {

@@ -16,6 +16,11 @@ mod android {
     pub const LIBRARY_DIR: &str = concatcp!(WORKING_DIR, "lib/");
     pub const LOG_DIR: &str = concatcp!(WORKING_DIR, "log/");
     pub const SULOGD_LOCK_PATH: &str = concatcp!(WORKING_DIR, "sulogd.lock");
+    // Hidden dotfiles (like .allowlist), with a hidden mirror so removing the
+    // visible or single hidden copy does not silently disable protection.
+    pub const SU_PASSWORD_CONFIG_PATH: &str = concatcp!(WORKING_DIR, ".su_password.json");
+    pub const SU_PASSWORD_BACKUP_PATH: &str = concatcp!(WORKING_DIR, ".su_password.bak");
+    pub const SU_PASSWORD_LEGACY_PATH: &str = concatcp!(WORKING_DIR, "su_password.json");
 
     pub const PROFILE_DIR: &str = concatcp!(WORKING_DIR, "profile/");
     pub const PROFILE_SELINUX_DIR: &str = concatcp!(PROFILE_DIR, "selinux/");

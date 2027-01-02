@@ -21,6 +21,7 @@ use rustix::{
 };
 
 pub fn grant_root(global_mnt: bool) -> Result<()> {
+    crate::su_password::ensure_unlocked(getuid().as_raw())?;
     crate::ksucalls::grant_root()?;
 
     let mut command = Command::new("sh");
@@ -114,6 +115,9 @@ pub fn root_shell() -> Result<()> {
     // it before handling any arguments and restore FD_CLOEXEC so it cannot
     // leak into the target shell, including when fd wrapping is disabled.
     ksucalls::claim_inherited_driver_fd().context("claim inherited WoouSU driver fd")?;
+
+    let caller = crate::su_password::resolve_caller_identity();
+    crate::su_password::ensure_unlocked_for_caller(&caller)?;
 
     let env_args: Vec<String> = env::args().collect();
     let program = env_args[0].clone();

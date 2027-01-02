@@ -28,6 +28,7 @@ import androidx.compose.material.icons.rounded.FlashOn
 import androidx.compose.material.icons.rounded.Archive
 import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.LayersClear
+import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.Palette
 import androidx.compose.material.icons.rounded.RestartAlt
 import androidx.compose.material.icons.rounded.Security
@@ -220,6 +221,19 @@ fun SettingPagerMiuix(
                                 )
                             },
                             onClick = actions.onOpenDynamicManager
+                        )
+                        ArrowPreference(
+                            title = "密码验证",
+                            summary = "其他应用请求 root 时需要先输入密码解锁",
+                            startAction = {
+                                Icon(
+                                    Icons.Rounded.Lock,
+                                    modifier = Modifier.padding(end = 6.dp),
+                                    contentDescription = "密码验证",
+                                    tint = colorScheme.onBackground
+                                )
+                            },
+                            onClick = actions.onOpenPasswordProtection
                         )
                         ArrowPreference(
                             title = stringResource(id = R.string.settings_export_config),

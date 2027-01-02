@@ -58,6 +58,7 @@ import me.weishu.kernelsu.ui.LocalUiMode
 import me.weishu.kernelsu.ui.UiMode
 import me.weishu.kernelsu.ui.component.material.ExpressiveScaffold
 import me.weishu.kernelsu.ui.component.material.TopBarBackButton
+import me.weishu.kernelsu.ui.component.rememberSuPasswordGuard
 import me.weishu.kernelsu.ui.component.material.expressiveTopAppBarColors
 import me.weishu.kernelsu.ui.component.miuix.managerCardColors
 import me.weishu.kernelsu.ui.component.miuix.managerScreenBarColor
@@ -185,6 +186,7 @@ private fun rememberDynamicManagerState(): DynamicManagerHolder {
     var busy by remember { mutableStateOf(false) }
     var dialog by remember { mutableStateOf<String?>(null) }
     val scope = rememberCoroutineScope()
+    val passwordGuard = rememberSuPasswordGuard()
 
     LaunchedEffect(Unit) {
         config = getDynamicManagerConfig()
@@ -196,12 +198,17 @@ private fun rememberDynamicManagerState(): DynamicManagerHolder {
         state = DynamicManagerState(config, candidates, loading, busy, dialog),
         select = { candidate ->
             if (!busy) {
-                scope.launch {
-                    busy = true
-                    val (newConfig, text) = applyAndReport { setDynamicManagerFromApk(candidate.apkPath) }
-                    config = newConfig
-                    busy = false
-                    dialog = text
+                passwordGuard.run(
+                    title = "动态管理器签名验证",
+                    message = "将动态管理器切换为「${candidate.label}」需要验证身份。",
+                ) {
+                    scope.launch {
+                        busy = true
+                        val (newConfig, text) = applyAndReport { setDynamicManagerFromApk(candidate.apkPath) }
+                        config = newConfig
+                        busy = false
+                        dialog = text
+                    }
                 }
             }
         },
@@ -217,24 +224,34 @@ private fun rememberDynamicManagerState(): DynamicManagerHolder {
                 if (size == null || size <= 0) {
                     dialog = "证书长度无效，请输入十进制或 0x 开头的十六进制数值。"
                 } else {
-                    scope.launch {
-                        busy = true
-                        val (newConfig, text) = applyAndReport { setDynamicManagerManual(size, hash.trim()) }
-                        config = newConfig
-                        busy = false
-                        dialog = text
+                    passwordGuard.run(
+                        title = "动态管理器签名验证",
+                        message = "手动设置动态管理器签名需要验证身份。",
+                    ) {
+                        scope.launch {
+                            busy = true
+                            val (newConfig, text) = applyAndReport { setDynamicManagerManual(size, hash.trim()) }
+                            config = newConfig
+                            busy = false
+                            dialog = text
+                        }
                     }
                 }
             }
         },
         clear = {
             if (!busy) {
-                scope.launch {
-                    busy = true
-                    val (newConfig, text) = applyAndReport { clearDynamicManager() }
-                    config = newConfig
-                    busy = false
-                    dialog = text
+                passwordGuard.run(
+                    title = "动态管理器签名验证",
+                    message = "清除动态管理器签名需要验证身份。",
+                ) {
+                    scope.launch {
+                        busy = true
+                        val (newConfig, text) = applyAndReport { clearDynamicManager() }
+                        config = newConfig
+                        busy = false
+                        dialog = text
+                    }
                 }
             }
         },

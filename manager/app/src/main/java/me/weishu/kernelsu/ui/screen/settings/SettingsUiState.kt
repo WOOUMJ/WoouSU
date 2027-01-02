@@ -96,4 +96,5 @@ data class SettingsScreenActions(
     val onImportConfig: () -> Unit,
     val onOpenAbout: () -> Unit,
     val onOpenDynamicManager: () -> Unit,
+    val onOpenPasswordProtection: () -> Unit,
 )

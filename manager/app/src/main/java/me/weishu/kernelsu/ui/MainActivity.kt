@@ -90,6 +90,7 @@ import me.weishu.kernelsu.ui.screen.settings.SettingPager
 import me.weishu.kernelsu.ui.screen.sulog.SulogScreen
 import me.weishu.kernelsu.ui.screen.hook.HookScreen
 import me.weishu.kernelsu.ui.screen.dynamicmanager.DynamicManagerScreen
+import me.weishu.kernelsu.ui.screen.password.PasswordProtectionScreen
 import me.weishu.kernelsu.ui.screen.kpm.KpmScreen
 import me.weishu.kernelsu.ui.screen.superuser.SuperUserPager
 import me.weishu.kernelsu.ui.screen.template.AppProfileTemplateScreen
@@ -235,6 +236,7 @@ class MainActivity : ComponentActivity() {
                             entry<Route.Sulog>(swipeDismiss = swipeDismiss) { SecondaryScreen { SulogScreen() } }
                             entry<Route.Hook>(swipeDismiss = swipeDismiss) { SecondaryScreen { HookScreen() } }
                             entry<Route.DynamicManager>(swipeDismiss = swipeDismiss) { SecondaryScreen { DynamicManagerScreen() } }
+                            entry<Route.PasswordProtection>(swipeDismiss = swipeDismiss) { SecondaryScreen { PasswordProtectionScreen() } }
                             entry<Route.Kpm>(swipeDismiss = swipeDismiss) { SecondaryScreen { KpmScreen() } }
                             entry<Route.ColorPalette>(swipeDismiss = swipeDismiss) { SecondaryScreen { ColorPaletteScreen() } }
                             entry<Route.AppProfileTemplate>(swipeDismiss = swipeDismiss) { SecondaryScreen { AppProfileTemplateScreen() } }

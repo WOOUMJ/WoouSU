@@ -28,6 +28,7 @@ import me.weishu.kernelsu.data.script.ScriptRepository
 import me.weishu.kernelsu.ui.LocalUiMode
 import me.weishu.kernelsu.ui.UiMode
 import me.weishu.kernelsu.ui.component.SearchStatus
+import me.weishu.kernelsu.ui.component.rememberSuPasswordGuard
 import me.weishu.kernelsu.ui.navigation3.LocalNavigator
 import me.weishu.kernelsu.ui.navigation3.Route
 import me.weishu.kernelsu.ui.screen.flash.FlashIt
@@ -50,6 +51,7 @@ fun ModulePager(
     val lifecycleOwner = LocalLifecycleOwner.current
     val viewModel = viewModel<ModuleViewModel>()
     val scope = rememberCoroutineScope()
+    val passwordGuard = rememberSuPasswordGuard()
     val rawUiState by viewModel.uiState.collectAsStateWithLifecycle()
 
     val webUILauncher = rememberLauncherForActivityResult(
@@ -165,10 +167,16 @@ fun ModulePager(
             )
         },
         onToggleModule = { module ->
-            viewModel.toggleModule(module)
+            passwordGuard.run(
+                title = "模块操作验证",
+                message = "${if (module.enabled) "关闭" else "启用"}模块「${module.name}」需要验证身份。",
+            ) { viewModel.toggleModule(module) }
         },
         onUninstallModule = { module ->
-            viewModel.uninstallModule(module)
+            passwordGuard.run(
+                title = "删除模块验证",
+                message = "删除模块「${module.name}」需要验证身份。",
+            ) { viewModel.uninstallModule(module) }
         },
         onUndoUninstallModule = { module ->
             viewModel.undoUninstallModule(module)

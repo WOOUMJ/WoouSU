@@ -26,6 +26,7 @@ import androidx.compose.material.icons.filled.DisplaySettings
 import androidx.compose.material.icons.filled.FlashOn
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.LayersClear
+import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Palette
 import androidx.compose.material.icons.filled.RestartAlt
 import androidx.compose.material.icons.filled.Save
@@ -135,6 +136,20 @@ fun SettingPagerMaterial(
                                 headlineContent = { Text("动态管理器签名") },
                                 supportingContent = { Text("为其它 root 管理器动态签名并启用") },
                                 leadingContent = { Icon(Icons.Filled.Apps, "动态管理器签名") },
+                                trailingContent = {
+                                    Icon(
+                                        Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                                        null
+                                    )
+                                }
+                            )
+                        },
+                        {
+                            SegmentedListItem(
+                                onClick = actions.onOpenPasswordProtection,
+                                headlineContent = { Text("密码验证") },
+                                supportingContent = { Text("其他应用请求 root 时需要先输入密码解锁") },
+                                leadingContent = { Icon(Icons.Filled.Lock, "密码验证") },
                                 trailingContent = {
                                     Icon(
                                         Icons.AutoMirrored.Filled.KeyboardArrowRight,

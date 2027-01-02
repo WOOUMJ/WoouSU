@@ -20,11 +20,14 @@ import me.weishu.kernelsu.Natives
 import me.weishu.kernelsu.R
 import me.weishu.kernelsu.ui.LocalUiMode
 import me.weishu.kernelsu.ui.UiMode
+import me.weishu.kernelsu.ui.component.rememberSuPasswordGuard
 import me.weishu.kernelsu.ui.navigation3.LocalNavigator
 import me.weishu.kernelsu.ui.navigation3.Route
+import me.weishu.kernelsu.ui.util.clearSuPasswordUidVerified
 import me.weishu.kernelsu.ui.util.forceStopApp
 import me.weishu.kernelsu.ui.util.getSepolicy
 import me.weishu.kernelsu.ui.util.launchApp
+import me.weishu.kernelsu.ui.util.markSuPasswordUidVerified
 import me.weishu.kernelsu.ui.util.restartApp
 import me.weishu.kernelsu.ui.util.setSepolicy
 import me.weishu.kernelsu.ui.viewmodel.SuperUserViewModel
@@ -37,6 +40,7 @@ fun AppProfileScreen(uid: Int) {
     val context = LocalContext.current
     val snackbarHost = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
+    val passwordGuard = rememberSuPasswordGuard()
     val viewModel: SuperUserViewModel = viewModel()
     val appGroupState = remember(uid) {
         derivedStateOf {
@@ -108,34 +112,54 @@ fun AppProfileScreen(uid: Int) {
             navigator.push(Route.AppProfileTemplate)
         },
         onProfileChange = { updatedProfile ->
-            scope.launch {
-                val profileToSave = if (primaryAppInfo.special) {
-                    updatedProfile.copy(allowSu = false)
-                } else {
-                    updatedProfile
-                }
-                if (profileToSave.allowSu) {
-                    if (uid < 2000 && uid != 1000) {
-                        showMessage(suNotAllowed)
-                        return@launch
+            val previousAllowSu = profile.allowSu
+            val applyChange: () -> Unit = {
+                scope.launch {
+                    val profileToSave = if (primaryAppInfo.special) {
+                        updatedProfile.copy(allowSu = false)
+                    } else {
+                        updatedProfile
                     }
-                    if (!profileToSave.rootUseDefault
-                        && profileToSave.rules.isNotEmpty()
-                        && !primaryAppInfo.special
-                        && !setSepolicy(profileToSave.name, profileToSave.rules)
-                    ) {
-                        showMessage(failToUpdateSepolicy)
-                        return@launch
+                    if (profileToSave.allowSu) {
+                        if (uid < 2000 && uid != 1000) {
+                            showMessage(suNotAllowed)
+                            return@launch
+                        }
+                        if (!profileToSave.rootUseDefault
+                            && profileToSave.rules.isNotEmpty()
+                            && !primaryAppInfo.special
+                            && !setSepolicy(profileToSave.name, profileToSave.rules)
+                        ) {
+                            showMessage(failToUpdateSepolicy)
+                            return@launch
+                        }
+                    }
+                    if (!Natives.setAppProfile(profileToSave)) {
+                        showMessage(failToUpdateAppProfile)
+                    } else {
+                        profile = profileToSave
+                        if (profileToSave.allowSu != previousAllowSu) {
+                            if (profileToSave.allowSu) {
+                                runCatching { markSuPasswordUidVerified(uid) }
+                            } else {
+                                runCatching { clearSuPasswordUidVerified(uid) }
+                            }
+                        }
+                        if (uiMode == UiMode.Material) {
+                            viewModel.loadAppList()
+                        }
                     }
                 }
-                if (!Natives.setAppProfile(profileToSave)) {
-                    showMessage(failToUpdateAppProfile)
-                } else {
-                    profile = profileToSave
-                    if (uiMode == UiMode.Material) {
-                        viewModel.loadAppList()
-                    }
-                }
+            }
+            if (updatedProfile.allowSu != profile.allowSu) {
+                val granting = updatedProfile.allowSu
+                passwordGuard.run(
+                    title = if (granting) "授权 Root 验证" else "取消授权验证",
+                    message = "为「${primaryAppInfo.label}」${if (granting) "授予" else "取消"} Root 权限需要验证身份。",
+                    onVerified = applyChange,
+                )
+            } else {
+                applyChange()
             }
         },
     )
